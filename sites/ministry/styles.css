@@ -139,42 +139,6 @@ h1, h2, h3 { font-family: var(--font-display, 'Outfit', system-ui, sans-serif); 
 .page-hero h1 { font-size: clamp(40px, 4.4vw, 58px); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; margin: 0 0 20px; }
 .page-hero p { font-family: var(--font-sans); font-size: 17px; color: var(--color-neutral-600); line-height: 1.7; margin: 0; }
 
-/* Trusted By logo strip */
-.trusted-by {
-  --logo-unit: 1;
-  --logo-gap: clamp(48px, 6vw, 96px);
-  padding: 40px 48px;
-}
-.trusted-by + .section--tight {
-  padding-top: 32px;
-}
-.trusted-by .section-head { margin-bottom: 24px; }
-.trusted-by .section-head h2 { margin-bottom: 0; }
-.trusted-by-viewport { width: 100%; max-width: 100%; overflow: hidden; }
-.trusted-by-track {
-  display: flex; width: max-content;
-  animation: ministry-logo-scroll 36s linear infinite;
-}
-.trusted-by-group {
-  display: flex; flex: 0 0 auto; gap: var(--logo-gap);
-  padding-right: var(--logo-gap);
-}
-.trusted-by-slot { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
-.trusted-by-logo { display: block; width: auto; max-width: none; object-fit: contain; }
-/* Per-logo heights balance perceived size; boxes include each file's transparent margins */
-.trusted-by-logo--montrel   { height: calc(93px * var(--logo-unit)); }
-.trusted-by-logo--beulah    { height: calc(114px * var(--logo-unit)); }
-.trusted-by-logo--smi       { height: calc(84px * var(--logo-unit)); }
-.trusted-by-logo--ffwpu-na  { height: calc(64px * var(--logo-unit)); }
-.trusted-by-logo--ffwpu-ne  { height: calc(70px * var(--logo-unit)); }
-.trusted-by-logo--belvedere { height: calc(71px * var(--logo-unit)); }
-.trusted-by-logo--chicago   { height: calc(60px * var(--logo-unit)); }
-.trusted-by-logo--dfw       { height: calc(64px * var(--logo-unit)); }
-@keyframes ministry-logo-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
 /* ── Cards & grids ────────────────────────────────────────────────── */
 .grid { display: grid; gap: 20px; }
 .grid--2 { grid-template-columns: repeat(2, 1fr); }
@@ -725,15 +689,10 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
   html.js .reveal { opacity: 1; transform: none; transition: none; }
   .hero-chip-dot { animation: none; }
-  .trusted-by-track { animation: none; transform: none; width: 100%; }
-  .trusted-by-group { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; justify-content: center; padding-right: 0; }
-  .trusted-by-group[aria-hidden="true"] { display: none; }
-  .trusted-by-logo { max-width: 100%; }
 }
 
 /* ── Responsive ───────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
-  .trusted-by { --logo-unit: 0.85; }
   .site-nav { padding: 0 24px; }
   .nav-toggle { display: block; }
   .nav-menu {
@@ -765,7 +724,6 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 }
 
 @media (max-width: 768px) {
-  .trusted-by { --logo-unit: 0.7; padding: 32px 20px; }
   .section, .section--tight, .section--88, .section--tint, .statement { padding-left: 20px; padding-right: 20px; }
   .section { padding-top: 72px; padding-bottom: 72px; }
   .hero { padding: 96px 20px 72px; }
@@ -1087,7 +1045,7 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 
 /* Past work: screenshot in a browser frame (16:9 images, never cropped) */
 .web-work.svc-work-card { grid-column: auto; }
-.work-zoom-media[src*="/website-"] { aspect-ratio: 16 / 9; width: min(90vw, calc(85vh * 16 / 9)); height: auto; }
+.work-zoom-media[src*="/website-"] { width: min(90vw, calc(85vh * 16 / 9)); height: auto; }
 
 /* Packages */
 .web-packages-head { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 14px; }
@@ -1311,3 +1269,5 @@ html.js .web-fit.reveal {
 .web-showcase .svc-work-grid .svc-work-card h3 { color: var(--color-neutral-0); }
 .web-showcase .svc-work-grid .svc-work-card p { color: rgba(255, 255, 255, 0.8); }
 .web-showcase .svc-tags li { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.28); color: var(--color-neutral-0); }
+/* Wider-than-16:9 screenshot: anchor left so the logo and headline stay in frame (zoom shows the whole image) */
+.web-shot img[src*="family-federation-northeast"] { object-position: left center; }
