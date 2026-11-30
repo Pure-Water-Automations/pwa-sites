@@ -1110,8 +1110,8 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 .web-inline-link { color: var(--color-navy-900); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-sky-400); text-underline-offset: 3px; }
 .web-inline-link:hover { color: var(--color-sky-800); }
 .web-card-link { display: inline-block; margin-top: 12px; font-size: 14px; }
-/* Footer Explore: 8 links as 2 columns x 4 rows, heading across both */
-.footer-links { display: grid; grid-auto-flow: column; grid-template-rows: auto repeat(4, auto); grid-template-columns: repeat(2, max-content); column-gap: 32px; row-gap: 10px; align-content: start; }
+/* Footer Explore: 10 links as 2 columns x 5 rows, heading across both */
+.footer-links { display: grid; grid-auto-flow: column; grid-template-rows: auto repeat(5, auto); grid-template-columns: repeat(2, max-content); column-gap: 32px; row-gap: 10px; align-content: start; }
 .footer-links .footer-heading { grid-column: 1 / -1; grid-row: 1; }
 .footer-links a { white-space: nowrap; }
 @media (max-width: 1024px) {
@@ -1120,7 +1120,7 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   .nav-menu > a:not(.btn) { display: flex; align-items: center; min-height: 44px; padding: 0 4px; }
   .nav-menu > .btn { margin-top: 10px; }
 }
-/* Eight nav links: tighter spacing on narrow desktops so the menu clears the logo */
+/* Main nav: tighter spacing on narrow desktops so the menu clears the logo */
 @media (min-width: 1025px) and (max-width: 1180px) {
   .nav-menu { gap: 14px; }
 }
@@ -1330,4 +1330,39 @@ html.js .web-fit.reveal {
 @media (min-width: 769px) and (max-width: 1024px) {
   /* Two-column tablet rows: centre an odd last card instead of leaving it left-aligned */
   .spec-grid.grid--3 > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
+}
+
+/* ── Nav: Specialized Services dropdown (script: nav-dropdown.js) ── */
+.nav-dd { position: relative; display: flex; align-items: center; gap: 2px; }
+.nav-dd-label { font-family: var(--font-sans); font-size: 15px; font-weight: 500; color: var(--color-neutral-900); white-space: nowrap; }
+.nav-dd-label:hover { color: var(--color-sky-700); }
+.nav-dd-label[aria-current="page"], .nav-dd-label[data-nav-active] { font-weight: 700; color: var(--color-navy-900); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--color-sky-500); }
+.nav-dd-toggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-neutral-900); cursor: pointer; }
+.nav-dd-toggle:hover { color: var(--color-sky-700); background: var(--color-sky-50); }
+.nav-dd-toggle svg { transition: transform var(--duration-base) var(--ease-out); }
+.nav-dd.is-open .nav-dd-toggle svg { transform: rotate(180deg); }
+.nav-dd-menu { list-style: none; margin: 0; padding: 0; }
+.nav-dd-menu a { display: flex; align-items: center; min-height: 44px; font-family: var(--font-sans); font-size: 15px; font-weight: 500; color: var(--color-neutral-900); white-space: nowrap; }
+.nav-dd-menu a:hover { color: var(--color-sky-700); }
+.nav-dd-menu a[aria-current="page"] { font-weight: 700; color: var(--color-navy-900); }
+@media (min-width: 1025px) {
+  .nav-dd-menu {
+    display: none; position: absolute; top: calc(100% + 12px); left: -16px; z-index: 10; min-width: 220px; padding: 8px;
+    background: var(--color-neutral-0); border: 1px solid var(--color-neutral-200); border-radius: 16px; box-shadow: var(--shadow-md);
+  }
+  /* Hover bridge so the pointer can cross the gap to the menu */
+  .nav-dd-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+  .nav-dd.is-open .nav-dd-menu { display: block; }
+  html:not(.js) .nav-dd:hover .nav-dd-menu, html:not(.js) .nav-dd:focus-within .nav-dd-menu { display: block; }
+  .nav-dd-menu a { padding: 0 12px; border-radius: 10px; }
+  .nav-dd-menu a:hover, .nav-dd-menu a:focus-visible { background: var(--color-sky-50); }
+  .nav-dd-menu a[aria-current="page"] { background: var(--color-sky-50); }
+}
+@media (max-width: 1024px) {
+  /* Phone/tablet menu: the four service links sit indented under the label, always visible */
+  .nav-dd { display: block; }
+  .nav-dd-label { display: flex; align-items: center; min-height: 44px; padding: 0 4px; }
+  .nav-dd-toggle { display: none; }
+  .nav-dd-menu { display: block; margin: 0 0 4px 4px; padding-left: 14px; border-left: 2px solid var(--color-sky-100); }
+  .nav-dd-menu a { padding: 0 4px; color: var(--color-neutral-700); }
 }

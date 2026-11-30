@@ -95,8 +95,16 @@
     <a href="./">Home</a>
     <a href="services">How We Serve</a>
     <a href="pricing">Packages</a>
-    <a href="church-bookkeeping">Bookkeeping</a>
-    <a href="websites">Websites</a>
+    <div class="nav-dd" data-nav-dd>
+      <a class="nav-dd-label" href="specialized-services" aria-current="page">Specialized Services</a>
+      <button class="nav-dd-toggle" type="button" aria-expanded="false" aria-controls="nav-dd-specialized" aria-label="Show specialized services"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ul class="nav-dd-menu" id="nav-dd-specialized">
+        <li><a href="websites">Websites</a></li>
+        <li><a href="church-bookkeeping">Bookkeeping</a></li>
+        <li><a href="ministry-systems">Ministry Systems</a></li>
+        <li><a href="ministry-media">Ministry Media</a></li>
+      </ul>
+    </div>
     <a href="our-heart">Our Heart</a>
     <a href="blog">Blog</a>
     <a href="contact">Contact</a>
@@ -178,11 +186,13 @@
         <a href="./">Home</a>
         <a href="services">How We Serve</a>
         <a href="pricing">Packages</a>
-        <a href="church-bookkeeping">Church Bookkeeping</a>
-        <a href="websites">Church Websites</a>
         <a href="our-heart">Our Heart</a>
-        <a href="blog">Blog</a>
         <a href="contact">Contact</a>
+        <a href="websites">Church Websites</a>
+        <a href="church-bookkeeping">Church Bookkeeping</a>
+        <a href="ministry-systems">Ministry Systems</a>
+        <a href="ministry-media">Ministry Media</a>
+        <a href="blog">Blog</a>
       </nav>
       <div class="footer-contact">
         <span class="footer-heading">Contact</span>
@@ -208,5 +218,6 @@
   </div>
 </footer>
 <script src="/shared/js/site.js" defer></script>
+<script src="nav-dropdown.js" defer></script>
 </body>
 </html>
