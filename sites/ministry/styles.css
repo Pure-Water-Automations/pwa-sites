@@ -918,12 +918,6 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 @media (min-width: 769px) and (max-width: 1024px) { .svc-handle-ph { display: block; } .svc-handle-ph + .svc-handle-ph { display: none; } }
 .svc-handle-link { display: inline-block; margin-top: 12px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--color-sky-700); }
 
-/* Three-column widths: five cards as 3 on top, 2 centred below */
-@media (min-width: 1061px) {
-  .svc-work-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .svc-work-card { grid-column: span 2; }
-  .svc-work-card:nth-child(4) { grid-column: 2 / span 2; }
-}
 @media (max-width: 1024px) {
   .svc-feature { gap: 36px; }
 }
@@ -1235,11 +1229,6 @@ html.js .web-fit.reveal {
 .svc-work-grid .svc-work-card h3 { margin: 0 0 6px; }
 .svc-work-grid .svc-work-card p { margin: 0 0 14px; }
 .svc-work-grid .svc-tags { margin-top: auto; gap: 8px; }
-@media (min-width: 769px) and (max-width: 1060px) {
-  .svc-work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .svc-work-card, .svc-work-card:nth-child(4) { grid-column: auto; }
-  .svc-work-card:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 16px); }
-}
 @media (max-width: 768px) {
   .svc-work-grid .svc-work-card.card { padding: 16px; }
 }
@@ -1266,6 +1255,7 @@ html.js .web-fit.reveal {
 /* ── Copy update blocks (Max's additional changes) ────────────────────── */
 /* Homepage hero price strip: light treatment on the navy hero */
 .hero-price-strip { font-family: var(--font-sans); font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.85); max-width: 720px; margin: 24px auto 0; }
+.hero-price-strip__line { display: block; }
 .home-price-note { text-align: center; margin: 20px auto 0; }
 .home-price-note a { color: var(--color-navy-900); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-sky-400); text-underline-offset: 3px; }
 .home-week { max-width: 760px; margin: 48px auto 0; text-align: center; padding: 36px 40px; }
@@ -1388,3 +1378,6 @@ html.js .web-fit.reveal {
   .article-toc { padding: 20px; }
   .article-toc__list { columns: 1; }
 }
+
+/* Services work grid: four items as an even 2 x 2 (one column on phones) */
+.svc-work-grid--2 { max-width: 880px; margin-left: auto; margin-right: auto; }
