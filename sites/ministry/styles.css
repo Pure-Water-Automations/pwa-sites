@@ -961,16 +961,7 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 }
 .pwa-navy-glow .cta-glow, .pwa-navy-glow .statement-glow { display: none; }
 
-/* ── Style pass 2: footer waves and detail ───────────────────────── */
-.footer::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 220px; z-index: 0;
-  pointer-events: none; user-select: none;
-  /* one-sided fade: visible at the right edge, gone by about 65% toward the left; soft bottom edge */
-  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 6%, transparent 65%), linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 0%, #000 6%, transparent 65%), linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none' fill='none' stroke-width='1.5'%3E%3Cpath stroke='%238EA6F0' stroke-opacity='0.20' d='M0 70 C 240 20, 480 120, 720 70 S 1200 20, 1440 70'/%3E%3Cpath stroke='%238EA6F0' stroke-opacity='0.16' d='M0 110 C 260 60, 500 160, 760 105 S 1220 55, 1440 110'/%3E%3Cpath stroke='%238EA6F0' stroke-opacity='0.12' d='M0 150 C 220 105, 460 195, 700 145 S 1180 100, 1440 150'/%3E%3C/svg%3E") no-repeat top center / 100% 100%;
-}
+/* ── Style pass 2: footer detail ───────────────────────── */
 .footer > .wrap { position: relative; z-index: 1; }
 .footer-tagline {
   display: inline-block; padding: 10px 14px; border-radius: 8px;
@@ -990,7 +981,6 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 }
 .footer-contact > a:last-of-type { margin-bottom: 0; }
 @media (max-width: 768px) {
-  .footer::before { height: 160px; }
   .footer-contact { padding: 20px; }
 }
 
