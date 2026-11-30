@@ -870,6 +870,7 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 
 .svc-steps { list-style: none; margin: 48px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 12px; }
 .svc-steps li { display: flex; align-items: center; }
+.svc-steps--tags { column-gap: 10px; }
 .svc-step {
   display: inline-block; padding: 8px 16px; border-radius: 999px; white-space: nowrap;
   background: var(--color-neutral-0); border: 1px solid var(--color-sky-100);
@@ -1363,7 +1364,13 @@ html.js .web-fit.reveal {
 .article-prose .article-section > .article-table-wrap { max-width: none; }
 .article-section { margin: 0; padding: 64px 0 0; }
 .article-section + .article-section { margin-top: 64px; border-top: 1px solid var(--color-neutral-200); }
-.article-prose .article-section > h2 { margin-top: 0; scroll-margin-top: 92px; }
+.article-prose .article-h2-row { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.article-prose .article-h2-row h2 { flex: 1 1 auto; margin: 0; scroll-margin-top: 92px; }
+.article-back { flex: none; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--color-neutral-600); }
+.article-prose a.article-back { text-decoration: none; }
+.article-prose a.article-back:hover { color: var(--color-sky-800); text-decoration: underline; }
+.article-back:focus-visible { outline: 2px solid var(--color-sky-800); outline-offset: 3px; border-radius: 4px; }
+.article-toc { scroll-margin-top: 92px; }
 .article-note { background: var(--color-sky-50); border-radius: 16px; padding: 16px 20px; color: var(--color-neutral-700); }
 .article-toc { margin: 32px auto 0; padding: 24px 28px; background: var(--color-neutral-0); border: 1px solid var(--color-neutral-200); border-radius: 24px; box-shadow: var(--shadow-md); }
 .article-toc__title { margin: 0 0 14px; font-family: var(--font-display, 'Outfit', system-ui, sans-serif); font-size: 18px; font-weight: 700; color: var(--color-navy-900); }
@@ -1376,7 +1383,8 @@ html.js .web-fit.reveal {
 @media (max-width: 768px) {
   .article-section { padding-top: 48px; }
   .article-section + .article-section { margin-top: 48px; }
-  .article-prose .article-section > h2 { scroll-margin-top: 84px; }
+  .article-prose .article-h2-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .article-prose .article-h2-row h2, .article-toc { scroll-margin-top: 84px; }
   .article-toc { padding: 20px; }
   .article-toc__list { columns: 1; }
 }
