@@ -1366,3 +1366,27 @@ html.js .web-fit.reveal {
   .nav-dd-menu { display: block; margin: 0 0 4px 4px; padding-left: 14px; border-left: 2px solid var(--color-sky-100); }
   .nav-dd-menu a { padding: 0 4px; color: var(--color-neutral-700); }
 }
+
+/* ── Blog article: sectioned layout, contents card ── */
+.article-body .wrap.article-prose { max-width: 960px; }
+.article-prose .article-intro > *, .article-prose .article-section > * { max-width: 720px; margin-left: auto; margin-right: auto; }
+.article-prose .article-section > .article-table-wrap { max-width: none; }
+.article-section { margin: 0; padding: 64px 0 0; }
+.article-section + .article-section { margin-top: 64px; border-top: 1px solid var(--color-neutral-200); }
+.article-prose .article-section > h2 { margin-top: 0; scroll-margin-top: 92px; }
+.article-note { background: var(--color-sky-50); border-radius: 16px; padding: 16px 20px; color: var(--color-neutral-700); }
+.article-toc { margin: 32px auto 0; padding: 24px 28px; background: var(--color-neutral-0); border: 1px solid var(--color-neutral-200); border-radius: 24px; box-shadow: var(--shadow-md); }
+.article-toc__title { margin: 0 0 14px; font-family: var(--font-display, 'Outfit', system-ui, sans-serif); font-size: 18px; font-weight: 700; color: var(--color-navy-900); }
+.article-toc__list { margin: 0; padding-left: 22px; columns: 2; column-gap: 40px; font-size: 15px; line-height: 1.5; }
+.article-toc__list li { margin: 0 0 10px; break-inside: avoid; }
+.article-toc__list li:last-child { margin-bottom: 0; }
+.article-toc__list a { color: var(--color-navy-900); text-decoration: none; }
+.article-toc__list a:hover { color: var(--color-sky-800); text-decoration: underline; text-underline-offset: 3px; }
+.article-prose .article-table-wrap { background: var(--color-neutral-0); border: 0; box-shadow: var(--shadow-md); }
+@media (max-width: 768px) {
+  .article-section { padding-top: 48px; }
+  .article-section + .article-section { margin-top: 48px; }
+  .article-prose .article-section > h2 { scroll-margin-top: 84px; }
+  .article-toc { padding: 20px; }
+  .article-toc__list { columns: 1; }
+}
