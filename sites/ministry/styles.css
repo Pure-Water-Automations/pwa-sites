@@ -1314,3 +1314,20 @@ html.js .web-fit.reveal {
   grid-column: 1 / -1; display: block; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--color-neutral-200);
   text-align: center; font-family: var(--font-sans); font-size: 14px; line-height: 1.6; color: var(--color-neutral-700);
 }
+
+/* ── Specialized Services hub, Ministry Systems, Ministry Media ── */
+.spec-grid { align-items: stretch; }
+.spec-card { display: flex; flex-direction: column; align-items: flex-start; }
+.spec-card .spec-card-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; }
+.spec-card .spec-card-title a { color: var(--color-navy-900); }
+.spec-card .spec-card-title a:hover { color: var(--color-sky-800); }
+.spec-card p { font-size: 15px; color: var(--color-neutral-700); }
+.spec-card .spec-price { margin: 16px 0 24px; font-weight: 700; color: var(--color-navy-900); }
+.spec-card .btn { margin-top: auto; white-space: normal; height: auto; min-height: 44px; text-align: center; }
+.spec-item p { font-size: 16px; color: var(--color-neutral-700); line-height: 1.7; }
+.spec-steps { list-style: none; margin: 0; padding: 0; }
+.spec-steps .step p { font-size: 16px; color: var(--color-neutral-700); }
+@media (min-width: 769px) and (max-width: 1024px) {
+  /* Two-column tablet rows: centre an odd last card instead of leaving it left-aligned */
+  .spec-grid.grid--3 > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
+}
