@@ -1271,3 +1271,46 @@ html.js .web-fit.reveal {
 .web-showcase .svc-tags li { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.28); color: var(--color-neutral-0); }
 /* Wider-than-16:9 screenshot: anchor left so the logo and headline stay in frame (zoom shows the whole image) */
 .web-shot img[src*="family-federation-northeast"] { object-position: left center; }
+
+/* ── Copy update blocks (Max's additional changes) ────────────────────── */
+/* Homepage hero price strip: light treatment on the navy hero */
+.hero-price-strip { font-family: var(--font-sans); font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.85); max-width: 720px; margin: 24px auto 0; }
+.home-price-note { text-align: center; margin: 20px auto 0; }
+.home-price-note a { color: var(--color-navy-900); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-sky-400); text-underline-offset: 3px; }
+.home-week { max-width: 760px; margin: 48px auto 0; text-align: center; padding: 36px 40px; }
+.home-week h2 { margin: 0 0 14px; }
+.card.home-week p { font-size: 16px; color: var(--color-neutral-700); }
+.step .step-note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-neutral-100); font-size: 13px; color: var(--color-neutral-700); }
+/* Services */
+.page-hero .svc-billing-note { margin-top: 20px; font-size: 14px; color: var(--color-neutral-700); }
+.svc-handle-note { margin: 12px 0 0 !important; font-size: 13px !important; color: var(--color-neutral-700) !important; }
+.svc-handle-note .svc-handle-link { display: inline; margin: 0; font-size: inherit; }
+.svc-built-card .svc-handle-link { display: inline; margin: 0; font-size: inherit; }
+@media (min-width: 769px) and (max-width: 1024px) { .svc-handle-grid .svc-handle-ph { display: none; } }
+.svc-business { max-width: 720px; margin: 48px auto 0; text-align: center; }
+.svc-business p { font-family: var(--font-sans); font-size: 16px; color: var(--color-neutral-700); line-height: 1.7; margin: 0 0 18px; }
+/* Pricing and Contact */
+.seasonal-banner {
+  margin: 0 auto 32px; max-width: 760px; padding: 14px 20px; text-align: center;
+  background: var(--color-sky-50); border: 1px solid var(--color-sky-100); border-radius: 14px;
+  font-family: var(--font-sans); font-size: 15px; font-weight: 500; color: var(--color-navy-900); line-height: 1.5;
+}
+.pricing-note + .seasonal-banner { margin-top: 32px; }
+.pricing-extras { margin-top: 8px; gap: 20px; }
+.pricing-extra h2 { font-size: 22px; margin: 0 0 14px; }
+.pricing-extra-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pricing-extra-links a { font-family: var(--font-sans); font-size: 15px; font-weight: 600; color: var(--color-navy-900); text-decoration: underline; text-decoration-color: var(--color-sky-400); text-underline-offset: 3px; }
+.pricing-extra-links a:hover { color: var(--color-sky-800); }
+.card.pricing-extra p { font-size: 15px; color: var(--color-neutral-700); }
+/* Our Heart */
+.heart-why-card { text-align: center; padding: 36px 40px; }
+.heart-why-card h2 { margin: 0 0 14px; }
+.card.heart-why-card p { font-size: 17px; color: var(--color-neutral-700); line-height: 1.7; }
+@media (max-width: 768px) {
+  .home-week, .heart-why-card { padding: 28px 24px; }
+}
+/* Try it first: full-width coverage line under the three columns */
+.pricing-option--entry > .pricing-entry-covers {
+  grid-column: 1 / -1; display: block; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--color-neutral-200);
+  text-align: center; font-family: var(--font-sans); font-size: 14px; line-height: 1.6; color: var(--color-neutral-700);
+}
