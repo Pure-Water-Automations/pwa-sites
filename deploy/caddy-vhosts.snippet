@@ -1,14 +1,31 @@
-# pwa-sites production vhosts — append to /etc/caddy/Caddyfile, then: systemctl reload caddy
+# pwa-sites production vhosts: add to /etc/caddy/Caddyfile (replacing any earlier
+# pwa-sites blocks), then: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+# deploy.sh does NOT install this file; apply it by hand on the server.
 # Node (server.js) intentionally does not compress or set HSTS; Caddy owns both.
+# All four hosts proxy to the same Node process. server.js serves the site on the apex
+# and answers www., ministry. and nonprofits. with 301 redirects to the apex.
+# Each host needs a DNS record pointing at the server before Caddy can obtain its certificate.
 
+purewaterautomations.com {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8811
+}
+
+www.purewaterautomations.com {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8811
+}
+
+# Former subdomain: kept so old links and cached pages redirect to the apex.
 ministry.purewaterautomations.com {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
 	reverse_proxy 127.0.0.1:8811
 }
 
-# PENDING: Nonprofit site removed from the repo; retire/redirect decision unresolved (see AGENTS.md).
-# Do not deploy the current server.js until this vhost's transition is resolved.
+# Retired Nonprofit site: every path redirects to the apex home page.
 nonprofits.purewaterautomations.com {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"

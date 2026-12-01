@@ -1,9 +1,12 @@
-// PWA audience sites — zero-dependency static host + lead-capture API.
+// PWA site: zero-dependency static host + lead-capture API.
 // Node >= 22.5 (node:sqlite). Routes by Host header:
-//   ministry.purewaterautomations.com   -> sites/ministry
+//   purewaterautomations.com              -> sites/ministry (the live site)
+//   www.purewaterautomations.com          -> 301 to the same path on the apex
+//   ministry.purewaterautomations.com     -> 301 to the same path on the apex
+//   nonprofits.purewaterautomations.com   -> 301 to https://purewaterautomations.com/ (site retired)
+// On the redirecting hosts, POST /api/lead and /healthz are still answered in place
+// (a 301 would turn a cached page's POST into a GET and lose the lead).
 // Local dev: http://localhost:PORT/ministry/... also works.
-// Nonprofit site removed; the nonprofits. hostname transition is unresolved
-// (see AGENTS.md). Do not release this to production until it is resolved.
 // Sits behind Caddy in production; binds loopback only.
 
 const http = require('node:http');
@@ -51,8 +54,18 @@ const GO = {
   '/go/quiz': 'https://purewaterautomations.getformly.app/tcndHU',
 };
 
+const CANONICAL_ORIGIN = 'https://purewaterautomations.com';
+
 const HOSTS = {
-  'ministry.purewaterautomations.com': 'ministry',
+  'purewaterautomations.com': 'ministry',
+  'ministry.purewaterautomations.com': 'ministry', // only reached for POST /api/lead; everything else redirects
+};
+
+// Hosts that 301 to the apex: 'path' keeps the path and query, 'home' goes to the home page.
+const REDIRECT_HOSTS = {
+  'www.purewaterautomations.com': 'path',
+  'ministry.purewaterautomations.com': 'path',
+  'nonprofits.purewaterautomations.com': 'home',
 };
 
 const MIME = {
@@ -305,14 +318,23 @@ function handleRequest(req, res) {
   let site = HOSTS[host] || null;
   let prefix = ''; // '/ministry' in local-dev prefix mode
   let urlPath;
+  let rawPath;
   let query = '';
   try {
     const u = new URL(req.url, 'http://x');
+    rawPath = u.pathname; // still percent-encoded: safe for a Location header
     urlPath = decodeURIComponent(u.pathname);
     query = u.search || '';
   } catch { return send(res, 400, 'Bad request'); }
   // Reject decoded control characters (NUL crashes fs.stat sync; CR/LF poisons Location headers).
   if (/[\u0000-\u001f\u007f]/.test(urlPath)) return send(res, 400, 'Bad request');
+
+  // Host redirects to the apex (www., ministry., nonprofits.).
+  const hostRedirect = REDIRECT_HOSTS[host];
+  if (hostRedirect && urlPath !== '/healthz' && !(req.method === 'POST' && urlPath === '/api/lead')) {
+    const loc = hostRedirect === 'home' ? CANONICAL_ORIGIN + '/' : CANONICAL_ORIGIN + rawPath + query;
+    return send(res, 301, '', { Location: loc, 'Cache-Control': 'no-cache' });
+  }
 
   // Local-dev prefix routing when host is not a known vhost.
   if (!site) {
