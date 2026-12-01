@@ -1482,16 +1482,10 @@ p, li, td, th, .body-copy, .faq-a, figcaption { text-wrap: pretty; }
 /* ── Blog article: "Pricing at a glance" card ── */
 .article-glance { margin: 0 auto 20px; padding: 28px 32px 32px; background: var(--color-neutral-0); border: 1px solid var(--color-neutral-200); border-radius: 24px; box-shadow: var(--shadow-md); }
 .article-prose .article-glance__title { margin: 0 0 12px; font-family: var(--font-display, 'Outfit', system-ui, sans-serif); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-navy-900); }
-.article-glance .article-lead { margin: 0 0 24px; }
-.article-glance__tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.article-prose .article-glance__tiles { padding-left: 0; margin-bottom: 0; }
-.article-glance__tile { margin: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; border-radius: 16px; background: var(--color-neutral-50); border: 1px solid var(--color-neutral-200); }
-.article-glance__tile--sky { background: var(--color-sky-50); border-color: var(--color-sky-100); }
-.article-glance__label { font-family: var(--font-sans); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.3; color: var(--color-neutral-700); }
-.article-glance__price { font-family: var(--font-display, 'Outfit', system-ui, sans-serif); font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--color-navy-900); }
-.article-glance__note { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; color: var(--color-neutral-700); }
+.article-glance .article-lead { margin: 0; }
 @media (max-width: 768px) {
   .article-glance { padding: 22px 20px 24px; }
-  .article-glance__tiles { grid-template-columns: 1fr; gap: 12px; }
-  .article-glance__tile { padding: 16px 18px; }
 }
+/* Clear space between the hero's bottom line and the first card */
+.article-body { padding-top: 48px; }
+@media (max-width: 768px) { .article-body { padding-top: 32px; } }
