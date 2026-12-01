@@ -1456,3 +1456,11 @@ p, li, td, th, .body-copy, .faq-a, figcaption { text-wrap: pretty; }
 .svc-step--check { display: inline-flex; align-items: center; gap: 7px; }
 .svc-step-check { flex: none; color: var(--color-sky-700); }
 .svc-feature-copy .svc-steps--tags { justify-content: flex-start; margin-top: 24px; }
+
+/* ── Line breaks: keep names, prices and heading endings together ── */
+.nowrap { white-space: nowrap; }
+.line-block { display: block; }
+/* Homepage H1: on phones, "of every administrative task." starts its own line */
+@media (max-width: 768px) {
+  .hero h1 .h1-part { display: block; }
+}
