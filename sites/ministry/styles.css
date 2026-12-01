@@ -1489,3 +1489,19 @@ p, li, td, th, .body-copy, .faq-a, figcaption { text-wrap: pretty; }
 /* Clear space between the hero's bottom line and the first card */
 .article-body { padding-top: 48px; }
 @media (max-width: 768px) { .article-body { padding-top: 32px; } }
+
+/* ── Legal pages (Privacy Policy, Terms): 720px reading column ── */
+.legal-body { padding-top: 56px; padding-bottom: 88px; }
+.legal-prose { max-width: 720px; margin: 0 auto; font-family: var(--font-sans); font-size: 17px; line-height: 1.75; color: var(--color-neutral-700); }
+.legal-prose p, .legal-prose ul { margin: 0 0 20px; }
+.legal-prose ul { padding-left: 24px; }
+.legal-prose li { margin-bottom: 8px; }
+.legal-prose a { color: var(--color-sky-800); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal-prose a:hover { color: var(--color-navy-900); }
+.legal-prose h2 { margin: 48px 0 16px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--color-navy-900); scroll-margin-top: 92px; }
+.legal-prose p { overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .legal-body { padding-top: 40px; padding-bottom: 64px; }
+  .legal-prose { font-size: 16px; }
+  .legal-prose h2 { margin-top: 40px; }
+}
