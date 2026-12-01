@@ -1,5 +1,5 @@
 [Unit]
-Description=PWA audience marketing sites (ministry + nonprofits subdomains)
+Description=Pure Water Automations website (purewaterautomations.com; redirects www., ministry. and nonprofits.)
 After=network.target
 
 [Service]

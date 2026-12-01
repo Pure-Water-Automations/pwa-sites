@@ -1,8 +1,12 @@
-// PWA audience sites — zero-dependency static host + lead-capture API.
+// PWA site: zero-dependency static host + lead-capture API.
 // Node >= 22.5 (node:sqlite). Routes by Host header:
-//   ministry.purewaterautomations.com   -> sites/ministry
-//   nonprofits.purewaterautomations.com -> sites/nonprofit
-// Local dev: http://localhost:PORT/ministry/... and /nonprofit/... also work.
+//   purewaterautomations.com              -> sites/ministry (the live site)
+//   www.purewaterautomations.com          -> 301 to the same path on the apex
+//   ministry.purewaterautomations.com     -> 301 to the same path on the apex
+//   nonprofits.purewaterautomations.com   -> 301 to https://purewaterautomations.com/ (site retired)
+// On the redirecting hosts, POST /api/lead and /healthz are still answered in place
+// (a 301 would turn a cached page's POST into a GET and lose the lead).
+// Local dev: http://localhost:PORT/ministry/... also works.
 // Sits behind Caddy in production; binds loopback only.
 
 const http = require('node:http');
@@ -50,10 +54,46 @@ const GO = {
   '/go/quiz': 'https://purewaterautomations.getformly.app/tcndHU',
 };
 
+const CANONICAL_ORIGIN = 'https://purewaterautomations.com';
+
 const HOSTS = {
-  'ministry.purewaterautomations.com': 'ministry',
-  'nonprofits.purewaterautomations.com': 'nonprofit',
+  'purewaterautomations.com': 'ministry',
+  'ministry.purewaterautomations.com': 'ministry', // only reached for POST /api/lead; everything else redirects
 };
+
+// Hosts that 301 to the apex: 'path' keeps the path and query, 'home' goes to the home page.
+const REDIRECT_HOSTS = {
+  'www.purewaterautomations.com': 'path',
+  'ministry.purewaterautomations.com': 'path',
+  'nonprofits.purewaterautomations.com': 'home',
+};
+
+// Old WordPress addresses -> new pages (301). Matched on the lower-cased path with or without a
+// trailing slash; query strings are kept. Anything not listed here (for example /wp-content/*
+// or /wp-admin) falls through to the styled 404.
+const OLD_PATH_REDIRECTS = {
+  '/about': '/our-heart',
+  '/bookkeeping': '/church-bookkeeping',
+  '/faq': '/pricing',
+  '/non-profit': '/pricing',
+  '/non-profit-spring-package': '/pricing',
+  '/non-profit-stream-package': '/pricing',
+  '/non-profit-river-package': '/pricing',
+  '/non-profit-ocean-package': '/pricing',
+  '/non-profit-ocean-plus-package': '/pricing',
+  '/non-profit-ocean-enterprise-package': '/pricing',
+  '/business-spring-package': '/pricing',
+  '/business-stream-package': '/pricing',
+  '/business-river-package': '/pricing',
+  '/business-ocean-package': '/pricing',
+  '/business-ocean-plus-package': '/pricing',
+  '/business-ocean-enterprise-package': '/pricing',
+  '/for-businessess': '/specialized-services',
+  '/entrepreneurs': '/specialized-services',
+  '/other': '/specialized-services',
+  '/5-ways': '/blog',
+};
+const OLD_PATH_PREFIXES = { '/category/': '/blog', '/author/': '/blog' };
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -69,6 +109,7 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
 };
 
 // Validate the optional Email Core config once at startup.
@@ -98,9 +139,60 @@ function isPathWithin(parent, candidate) {
   return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
 }
 
-function serveFile(req, res, filePath) {
-  fs.stat(filePath, (err, st) => {
+// Single byte range only. Returns {start, end}, -1 for unsatisfiable (416),
+// or null to ignore the header (missing, malformed or multi-range: full 200).
+function parseRange(header, size) {
+  if (!header) return null;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header).trim());
+  if (!m || (m[1] === '' && m[2] === '')) return null;
+  let start;
+  let end;
+  if (m[1] === '') {
+    const suffix = Number(m[2]);
+    if (!Number.isSafeInteger(suffix)) return null;
+    if (suffix === 0 || size === 0) return -1;
+    start = Math.max(0, size - suffix);
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] === '' ? size - 1 : Number(m[2]);
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) return null;
+    if (start >= size) return -1;
+    if (end < start) return null;
+    end = Math.min(end, size - 1);
+  }
+  return { start, end };
+}
+
+function streamFile(res, filePath, opts, status, headers) {
+  res.writeHead(status, headers);
+  pipeline(fs.createReadStream(filePath, opts), res, (perr) => {
+    if (perr && !res.writableEnded) res.destroy();
+  });
+}
+
+// Site-styled 404: sites/<site>/404.html with status 404 (plain text if the page is missing).
+function serveNotFound(req, res, site) {
+  const p = path.join(ROOT, 'sites', site, '404.html');
+  fs.stat(p, (err, st) => {
     if (err || !st.isFile()) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+    const headers = {
+      'Content-Type': MIME['.html'],
+      'Cache-Control': 'no-cache',
+      'Content-Length': st.size,
+      'X-Content-Type-Options': 'nosniff',
+    };
+    if (req.method === 'HEAD') return send(res, 404, '', headers);
+    streamFile(res, p, undefined, 404, headers);
+  });
+}
+
+function serveFile(req, res, filePath, onMissing) {
+  fs.stat(filePath, (err, st) => {
+    if (err || !st.isFile()) {
+      if (onMissing) return onMissing();
+      return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+    }
     const ext = path.extname(filePath).toLowerCase();
     // html/css/js revalidate every request (304 via Last-Modified); images/fonts cache a day
     const cache = ['.html', '.css', '.js'].includes(ext) ? 'no-cache' : 'public, max-age=86400';
@@ -109,6 +201,7 @@ function serveFile(req, res, filePath) {
       'Cache-Control': cache,
       'Last-Modified': st.mtime.toUTCString(),
       'Content-Length': st.size,
+      'Accept-Ranges': 'bytes',
       'X-Content-Type-Options': 'nosniff',
     };
     const ims = Date.parse(req.headers['if-modified-since'] || '');
@@ -116,11 +209,22 @@ function serveFile(req, res, filePath) {
       delete headers['Content-Length'];
       return send(res, 304, '', headers);
     }
+    const range = parseRange(req.headers.range, st.size);
+    if (range === -1) {
+      return send(res, 416, '', {
+        'Content-Range': `bytes */${st.size}`,
+        'Accept-Ranges': 'bytes',
+        'X-Content-Type-Options': 'nosniff',
+      });
+    }
+    if (range) {
+      headers['Content-Range'] = `bytes ${range.start}-${range.end}/${st.size}`;
+      headers['Content-Length'] = range.end - range.start + 1;
+      if (req.method === 'HEAD') return send(res, 206, '', headers);
+      return streamFile(res, filePath, { start: range.start, end: range.end }, 206, headers);
+    }
     if (req.method === 'HEAD') return send(res, 200, '', headers);
-    res.writeHead(200, headers);
-    pipeline(fs.createReadStream(filePath), res, (perr) => {
-      if (perr && !res.writableEnded) res.destroy();
-    });
+    streamFile(res, filePath, undefined, 200, headers);
   });
 }
 
@@ -239,20 +343,29 @@ function handleRequest(req, res) {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   const host = (req.headers.host || '').split(':')[0].toLowerCase();
   let site = HOSTS[host] || null;
-  let prefix = ''; // '/ministry' | '/nonprofit' in local-dev prefix mode
+  let prefix = ''; // '/ministry' in local-dev prefix mode
   let urlPath;
+  let rawPath;
   let query = '';
   try {
     const u = new URL(req.url, 'http://x');
+    rawPath = u.pathname; // still percent-encoded: safe for a Location header
     urlPath = decodeURIComponent(u.pathname);
     query = u.search || '';
   } catch { return send(res, 400, 'Bad request'); }
   // Reject decoded control characters (NUL crashes fs.stat sync; CR/LF poisons Location headers).
   if (/[\u0000-\u001f\u007f]/.test(urlPath)) return send(res, 400, 'Bad request');
 
+  // Host redirects to the apex (www., ministry., nonprofits.).
+  const hostRedirect = REDIRECT_HOSTS[host];
+  if (hostRedirect && urlPath !== '/healthz' && !(req.method === 'POST' && urlPath === '/api/lead')) {
+    const loc = hostRedirect === 'home' ? CANONICAL_ORIGIN + '/' : CANONICAL_ORIGIN + rawPath + query;
+    return send(res, 301, '', { Location: loc, 'Cache-Control': 'no-cache' });
+  }
+
   // Local-dev prefix routing when host is not a known vhost.
   if (!site) {
-    const m = urlPath.match(/^\/(ministry|nonprofit)(\/.*)?$/);
+    const m = urlPath.match(/^\/(ministry)(\/.*)?$/);
     if (m) { site = m[1]; prefix = `/${m[1]}`; urlPath = m[2] || '/'; }
   }
 
@@ -287,8 +400,19 @@ function handleRequest(req, res) {
   }
   if (!site) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
 
+  // The 404 page itself always answers with status 404 (no redirect, no 200).
+  if (urlPath === '/404' || urlPath === '/404.html') return serveNotFound(req, res, site);
+
   // Canonical 301s: strip .html, /index.html -> /, trailing slash -> none. Query preserved.
   const redirect = (loc) => send(res, 301, '', { Location: encodeURI(prefix + loc) + query, 'Cache-Control': 'no-cache' });
+
+  // Old WordPress addresses (before the generic rules so /about/ is a single hop).
+  {
+    const key = urlPath.toLowerCase().replace(/\/+$/, '');
+    let target = Object.prototype.hasOwnProperty.call(OLD_PATH_REDIRECTS, key) ? OLD_PATH_REDIRECTS[key] : null;
+    if (!target) for (const pre of Object.keys(OLD_PATH_PREFIXES)) if ((key + '/').startsWith(pre) && key.length > pre.length - 1) { target = OLD_PATH_PREFIXES[pre]; break; }
+    if (target) return redirect(target);
+  }
   if (urlPath === '/index.html') return redirect('/');
   if (urlPath.endsWith('/index.html')) return redirect(urlPath.slice(0, -'index.html'.length));
   if (urlPath.endsWith('.html')) return redirect(urlPath.slice(0, -'.html'.length));
@@ -299,7 +423,7 @@ function handleRequest(req, res) {
   if (urlPath !== '/' && !isPathWithin(siteRoot, p)) return send(res, 403, 'Forbidden');
   if (urlPath === '/') p = path.join(siteRoot, 'index.html');
   else if (!path.extname(p)) p = `${p}.html`; // clean URLs: /services -> services.html
-  serveFile(req, res, p);
+  serveFile(req, res, p, () => serveNotFound(req, res, site));
 }
 
 const server = http.createServer((req, res) => {
