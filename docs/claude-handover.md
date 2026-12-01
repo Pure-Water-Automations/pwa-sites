@@ -76,7 +76,7 @@ Pages live in `sites/ministry/` as plain HTML sharing one `styles.css`. Clean UR
 - `.pwa-navy-glow`: gradient plus soft glow, hides `.cta-glow` and `.statement-glow`. Showcase sections add `.work-showcase` (homepage) or `.web-showcase` (Websites past work, Services work) for the light-text and glass variants.
 - Hover lift: uses the CSS `scale` property (not `transform`, which the `.reveal` animation controls). `scale: 1.03` with a stronger shadow, 200 ms ease. Under `prefers-reduced-motion` only the shadow changes. Applied to the Websites fit cards and past-work images, the blog listing card, the Services work media, and the homepage centre-slide media. Cards that only contain a button (package cards) do not lift.
 - Nav active state: `aria-current="page"` on the page's own nav link, styled by `.nav-menu > a[aria-current="page"]`. `va-team` and `404` have no nav item and no active link.
-- Homepage "What we've worked on" carousel: every card whose work matches a specialized service page carries a link to that page, styled like "See website packages" (`.web-link .web-card-link`). Current mapping: program planner and executive dashboard link to `/ministry-systems`; the websites card links to `/websites`.
+- (Carousel currently removed; see Client work and testimonials.) Homepage "What we've worked on" carousel: every card whose work matches a specialized service page carries a link to that page, styled like "See website packages" (`.web-link .web-card-link`). Current mapping: program planner and executive dashboard link to `/ministry-systems`; the websites card links to `/websites`.
 - `sites/ministry/work-carousel.js`: homepage carousel (4 s hold, click to pause with a "Paused" badge, side-card navigation, Shift+wheel, swipe, double-click zoom, reduced-motion handling). Links and buttons inside `aria-hidden` side slides get `tabindex="-1"` (original value kept in `data-work-tab`) and are restored when the slide becomes the centre.
 - `sites/ministry/svc-work.js`: zoom view for `.svc-zoom-trigger` buttons (Services work media and Websites past work) and the Services "What we handle" detail panels.
 - `.web-` prefix: CSS for the Websites page (package rows, past-work frames, fit cards, steps, costs). Package cards have the ids `package-basic`, `package-standard` and `package-complex`, and the fit cards link to them.
@@ -105,6 +105,24 @@ Pages live in `sites/ministry/` as plain HTML sharing one `styles.css`. Clean UR
 - Never edit `shared/js/site.js` or anything in `shared/ds/`.
 - No em dashes in website prose.
 - Check overflow at 393, 1025 and 1440 px on any edited page.
+
+## Client work and testimonials (removed pending approval)
+
+FFWPU America HQ has not approved featuring any FFWPU client's work, so all client work and testimonials were removed before launch in commit `d17c865` ("Remove FFWPU client work and testimonials pending HQ approval"). The tag `portfolio-backup` (annotated, on origin) points at `e8a8577`, the last commit that still has them.
+
+Removed:
+- Homepage: the testimonial card under the hero (Naokimi), the Testimonials section (Naokimi and Pastor Hebangja) and the "What we've worked on" carousel. The navy "How We Serve" band keeps its heading, intro and "See Everything We Handle" button. `work-carousel.js` is no longer included (file kept). The FAQ band is now grey and the contact form band white, so bands still alternate.
+- Services: the Ask True Parents featured project and the "Examples of our work" section; the hero's "See our work" button (its target was removed), so "What we handle" is the hero button. `svc-work.js` is no longer included (file kept); `svc-dialog.js` and the detail pop-ups stay.
+- Websites: the "Websites we've built" section. og:image and twitter:image now use `/shared/assets/og-card.png` with the `summary` card. The first two bands swapped colours to keep alternation.
+- Ministry Systems: the "Work We Have Done" card about attendance tracking across 18 Northeast communities; the remaining three cards are one row of three.
+- Blog article: the section "What do pastors and ministry leaders say about working with Pure Water Automations?" (two client quotes and a paragraph) and its contents entry. Sections are now 01 to 10.
+- CSS used only by those components (testimonial card and section, featured project, article quotes). Shared carousel and showcase CSS was left in place.
+- No image, video or script file was deleted.
+
+To restore (once approved):
+- Whole set: `git revert d17c865` (then re-check anything changed since).
+- Selected files: `git checkout portfolio-backup -- sites/ministry/<file>` (and `sites/ministry/styles.css` for the removed CSS), then review the diff, since later commits may have changed the same files.
+- After restoring, re-add the carousel link rule below, rerun the preview build and the overflow checks.
 
 ## Hosts and redirects
 
