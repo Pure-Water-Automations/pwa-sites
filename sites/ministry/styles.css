@@ -1404,3 +1404,17 @@ p, li, td, th, .body-copy, .faq-a, figcaption { text-wrap: pretty; }
 @media (max-width: 1008px) {
   .article-body .wrap.article-prose, .article-band .wrap.article-prose { padding-left: 20px; padding-right: 20px; }
 }
+
+/* ── Homepage: trust cards 2 x 2; centred testimonial card ── */
+.trust-grid { max-width: 1040px; margin: 0 auto; gap: 24px; align-items: stretch; }
+.quote-card { max-width: 760px; margin: 0 auto; padding: 48px 56px 40px; text-align: center; background: var(--color-neutral-0); border: 1px solid var(--color-neutral-200); border-radius: 24px; box-shadow: var(--shadow-md); }
+.quote-card__quote { margin: 0 0 28px; }
+.quote-card__quote p { margin: 0; font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; color: var(--color-navy-900); }
+.quote-card__by { display: inline-flex; align-items: center; gap: 14px; text-align: left; }
+.quote-card__photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: center top; flex: none; box-shadow: 0 0 0 3px var(--color-sky-100); }
+.quote-card__meta { display: flex; flex-direction: column; gap: 2px; font-family: var(--font-sans); font-size: 14px; line-height: 1.45; color: var(--color-neutral-700); }
+.quote-card__meta strong { font-size: 16px; color: var(--color-navy-900); }
+@media (max-width: 768px) {
+  .quote-card { padding: 32px 24px 28px; }
+  .quote-card__by { flex-direction: column; text-align: center; gap: 10px; }
+}
