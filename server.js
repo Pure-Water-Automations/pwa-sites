@@ -68,6 +68,33 @@ const REDIRECT_HOSTS = {
   'nonprofits.purewaterautomations.com': 'home',
 };
 
+// Old WordPress addresses -> new pages (301). Matched on the lower-cased path with or without a
+// trailing slash; query strings are kept. Anything not listed here (for example /wp-content/*
+// or /wp-admin) falls through to the styled 404.
+const OLD_PATH_REDIRECTS = {
+  '/about': '/our-heart',
+  '/bookkeeping': '/church-bookkeeping',
+  '/faq': '/pricing',
+  '/non-profit': '/pricing',
+  '/non-profit-spring-package': '/pricing',
+  '/non-profit-stream-package': '/pricing',
+  '/non-profit-river-package': '/pricing',
+  '/non-profit-ocean-package': '/pricing',
+  '/non-profit-ocean-plus-package': '/pricing',
+  '/non-profit-ocean-enterprise-package': '/pricing',
+  '/business-spring-package': '/pricing',
+  '/business-stream-package': '/pricing',
+  '/business-river-package': '/pricing',
+  '/business-ocean-package': '/pricing',
+  '/business-ocean-plus-package': '/pricing',
+  '/business-ocean-enterprise-package': '/pricing',
+  '/for-businessess': '/specialized-services',
+  '/entrepreneurs': '/specialized-services',
+  '/other': '/specialized-services',
+  '/5-ways': '/blog',
+};
+const OLD_PATH_PREFIXES = { '/category/': '/blog', '/author/': '/blog' };
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -378,6 +405,14 @@ function handleRequest(req, res) {
 
   // Canonical 301s: strip .html, /index.html -> /, trailing slash -> none. Query preserved.
   const redirect = (loc) => send(res, 301, '', { Location: encodeURI(prefix + loc) + query, 'Cache-Control': 'no-cache' });
+
+  // Old WordPress addresses (before the generic rules so /about/ is a single hop).
+  {
+    const key = urlPath.toLowerCase().replace(/\/+$/, '');
+    let target = Object.prototype.hasOwnProperty.call(OLD_PATH_REDIRECTS, key) ? OLD_PATH_REDIRECTS[key] : null;
+    if (!target) for (const pre of Object.keys(OLD_PATH_PREFIXES)) if ((key + '/').startsWith(pre) && key.length > pre.length - 1) { target = OLD_PATH_PREFIXES[pre]; break; }
+    if (target) return redirect(target);
+  }
   if (urlPath === '/index.html') return redirect('/');
   if (urlPath.endsWith('/index.html')) return redirect(urlPath.slice(0, -'index.html'.length));
   if (urlPath.endsWith('.html')) return redirect(urlPath.slice(0, -'.html'.length));
