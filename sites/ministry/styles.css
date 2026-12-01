@@ -1381,3 +1381,8 @@ html.js .web-fit.reveal {
 
 /* Services work grid: four items as an even 2 x 2 (one column on phones) */
 .svc-work-grid--2 { max-width: 880px; margin-left: auto; margin-right: auto; }
+
+/* ── Text wrapping: progressive enhancement, no layout change ── */
+h1, h2, h3, .eyebrow, .hero-chip, .hero-sub, .section-sub, .step h3, .faq-q, .btn, .svc-tags li, .svc-step, .web-plan-best, .hero-price-strip__line, .blog-card__link, .article-toc__title { text-wrap: balance; }
+p, li, td, th, .body-copy, .faq-a, figcaption { text-wrap: pretty; }
+.hero-sub, .section-sub, .hero-price-strip__line, .btn { text-wrap: balance; }
