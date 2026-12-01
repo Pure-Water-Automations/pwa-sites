@@ -4,13 +4,14 @@ Technical state of the `handover/claude-browser` working branch. Last refreshed 
 
 ## Project context
 
-The repository serves a static marketing site. Ministry pages in `sites/ministry/` use the shared design system under `shared/ds/` and shared assets under `shared/assets/`. Keep existing routes, navigation, forms, `/api/lead`, accessibility and working interactions intact when making scoped changes. Do not deploy from this branch work.
+The repository serves a static marketing site. Ministry pages in `sites/ministry/` use the shared design system under `shared/ds/` and shared assets under `shared/assets/`. Keep existing routes, navigation, forms, `/api/lead`, accessibility and working interactions intact when making scoped changes. This branch is released as the live site at https://purewaterautomations.com (see Hosts and redirects, and Release and rollback). The Nonprofit site is retired.
 
 ## Branch roles
 
 - `handover/claude-browser`: the working branch. Commit locally, push only when a task says so.
 - `redesign/pwa-websites`: the Cloudflare Pages production branch, fast-forwarded manually from the working branch.
-- Live deployment is separate and runs through `deploy.sh`; it is not changed from this branch.
+- `release/launch`: the commit approved for the first live release.
+- Live deployment runs through `deploy.sh` (see Release and rollback).
 
 ## Current state
 
@@ -44,6 +45,9 @@ Pages live in `sites/ministry/` as plain HTML sharing one `styles.css`. Clean UR
 | `/pricing` | `pricing.html` |
 | `/church-bookkeeping` | `church-bookkeeping.html` |
 | `/websites` | `websites.html` |
+| `/specialized-services` | `specialized-services.html` |
+| `/ministry-systems` | `ministry-systems.html` |
+| `/ministry-media` | `ministry-media.html` |
 | `/our-heart` | `our-heart.html` |
 | `/va-team` | `va-team.html` (not in the main nav; linked from `our-heart.html`) |
 | `/blog` | `blog.html` |
@@ -51,11 +55,11 @@ Pages live in `sites/ministry/` as plain HTML sharing one `styles.css`. Clean UR
 | `/contact` | `contact.html` |
 | unknown paths | `404.html`, served with status 404 |
 
-- `sitemap.xml` lists every page above except `404`, including `/websites` (after `/church-bookkeeping`).
+- `sitemap.xml` lists the 13 public pages above (not `404`) on `https://purewaterautomations.com`; `robots.txt` points to that sitemap. Canonical, og:url, og:image, twitter:image and JSON-LD URLs all use the apex.
 - Booking route: every booking button uses `/go/discover`, a redirect defined in the `GO` table in `server.js` (and mirrored by the Cloudflare preview build). Never hardcode the target URL in a page.
 - `/go/quiz` redirects to an external form, so the package quiz is not part of the page HTML or `shared/js/site.js`.
 - `/api/lead` receives the contact form; the `interest` field is free text capped at 200 characters, with no allowed-values list.
-- Main nav order: Home, How We Serve, Packages, Bookkeeping, Websites, Our Heart, Blog, Contact, plus the "Book a Free Assessment" button. The footer Explore column lists the same pages (with "Church Websites") in a 2 x 4 grid.
+- Main nav order: Home, How We Serve, Packages, Specialized Services (label links to the hub; a chevron opens Websites, Bookkeeping, Ministry Systems, Ministry Media; script in `nav-dropdown.js`), Our Heart, Blog, Contact, plus the "Book a Free Assessment" button. The footer Explore column is a 2 x 5 grid.
 
 ## Design rules
 
@@ -87,7 +91,7 @@ Pages live in `sites/ministry/` as plain HTML sharing one `styles.css`. Clean UR
 
 ## Architecture notes
 
-- `server.js` is a zero-dependency Node server for local use. It serves `.mp4` with single byte-range support and returns the styled `404.html` with status 404.
+- `server.js` is the zero-dependency Node server used live (behind Caddy) and locally. It serves `.mp4` with single byte-range support and returns the styled `404.html` with status 404.
 - `shared/` is not edited: `shared/js/site.js` and `shared/ds/` stay as they are. Shared assets are in `shared/assets/`.
 - Site Review Kit: server code in `functions/api/`, client in `vendor/site-review-kit/`. `scripts/build-cloudflare-preview.js` injects the review script into preview HTML only; release pages carry none of it.
 - `node scripts/build-cloudflare-preview.js` writes `dist/` and audits local references (links, anchors, forms, the review script on every page, and the CTA redirects).
@@ -102,7 +106,45 @@ Pages live in `sites/ministry/` as plain HTML sharing one `styles.css`. Clean UR
 - No em dashes in website prose.
 - Check overflow at 393, 1025 and 1440 px on any edited page.
 
-## Release notes (technical)
+## Hosts and redirects
 
-- `deploy.sh` does not currently exclude `functions/` or `vendor/` from its rsync; add those exclusions before any live deploy so review tooling never ships.
-- Post-deploy checks: every route returns 200, the styled 404 appears for unknown paths, `/api/lead` still works, `.mp4` plays with range requests, and no `/review/` assets are served.
+`server.js` routes by Host header (Caddy terminates TLS and proxies all four hosts to the same Node process on 127.0.0.1:8811):
+
+| Host | Behaviour |
+|---|---|
+| `purewaterautomations.com` | Serves `sites/ministry` (the live site). |
+| `www.purewaterautomations.com` | 301 to the same path and query on the apex. |
+| `ministry.purewaterautomations.com` | 301 to the same path and query on the apex. |
+| `nonprofits.purewaterautomations.com` | 301 to `https://purewaterautomations.com/` for every path (site retired). |
+
+- On the three redirecting hosts, `POST /api/lead` and `/healthz` are still answered in place, so a cached old page can still submit its form (a 301 would turn the POST into a GET).
+- Leads and CTA clicks keep `audience = 'ministry'`; older rows with `audience = 'nonprofit'` stay in `leads.db` untouched.
+- Local dev: `node server.js`, then http://localhost:8811/ministry/ (path-prefix mode for unknown hosts).
+- Caddy vhosts are in `deploy/caddy-vhosts.snippet`. `deploy.sh` does not install them: apply the snippet by hand in `/etc/caddy/Caddyfile`, then `caddy validate` and `systemctl reload caddy`. Every host needs a DNS record pointing at the server before Caddy can issue its certificate.
+
+## Release and rollback
+
+`deploy.sh` (run from a machine with SSH access to the server):
+
+1. Backs up the live tree `/opt/pwa-sites/current` to `/opt/pwa-sites/backups/YYYYMMDD-HHMMSS` and keeps the newest 5 backups. The data directory `/opt/pwa-sites/data` (`leads.db`) is never copied, backed up or deleted. The first backup keeps the old Nonprofit-era files.
+2. Rsyncs only the runtime files (an include-list): `server.js`, `sites/`, `shared/` and `deploy/pwa-sites.service`. Everything else is excluded and removed from the live tree if an earlier deploy left it there (`--delete-excluded`): `functions/` and `vendor/` (Site Review Kit), `scripts/`, `docs/`, `reviews/`, `design-src/`, `.claude/`, `skills`, root `*.md` files, `deploy.sh`, `deploy/rollback.sh`, `deploy/caddy-vhosts.snippet`, `.deploy-env.json`, `package.json`, `.git` and any local `data/`.
+3. Copies `deploy/pwa-sites.service` into systemd, restarts the service, waits for `/healthz`, then checks `/healthz` and the home page (Host `purewaterautomations.com`) with curl on the server against 127.0.0.1:8811. The script stops with an error if either check fails.
+
+Note: each deploy overwrites `/etc/systemd/system/pwa-sites.service` from the repo copy. Keep server-only settings (for example the optional Email Core variables) in a systemd drop-in (`systemctl edit pwa-sites`), not in that file.
+
+Rollback with `deploy/rollback.sh`:
+
+- `deploy/rollback.sh --list` lists backups; `deploy/rollback.sh` restores the newest; `deploy/rollback.sh YYYYMMDD-HHMMSS` restores a named one.
+- It restores the backup into `/opt/pwa-sites/current` (data directory untouched), reinstalls that backup's service file if it has one, restarts, and runs the same health check.
+- Rolling back to a pre-launch backup restores the old host routing; the Caddy snippet must then be reverted by hand as well.
+
+## Launch-day steps
+
+1. In `blog/church-virtual-assistant-cost.html`, set `datePublished` in the JSON-LD and the visible "Published" date (`<time datetime>` and its text) to the launch day. Run `node scripts/build-cloudflare-preview.js`, delete `dist/`, commit and push.
+2. Confirm DNS for the apex and `www` points at the server, and apply `deploy/caddy-vhosts.snippet` to the Caddyfile (validate, reload).
+3. Run `./deploy.sh` and confirm it reports a backup, `active`, `healthz: 200` and `home (apex host): 200`.
+4. Live checks: every route returns 200 on https://purewaterautomations.com; `.html` and trailing-slash URLs 301 to the clean URL; unknown paths show the styled 404 with status 404; `www.`, `ministry.` and `nonprofits.` redirect as above; `/go/discover` and `/go/quiz` redirect; one real form submission reaches `leads.db` (and the notification, if configured); `.mp4` plays; `/review/`, `/vendor/` and `/functions/` return 404.
+5. Submit `https://purewaterautomations.com/sitemap.xml` in Google Search Console for the apex property.
+6. If anything fails, run `deploy/rollback.sh` and revert the Caddy snippet.
+
+Known follow-up: the footer links to `https://purewaterautomations.com/privacy-policy/` and `/terms-and-condition/` point at pages on the old main site. Once the apex serves this site those paths return the 404 page until the pages are added or the links change.
